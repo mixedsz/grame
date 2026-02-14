@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+    <title></title>
+    <script type="module" crossorigin src="./assets/index-d3176938.js"></script>
+    <link rel="stylesheet" href="./assets/index-8638c7f1.css">
+  </head>
+  <body>
+    <div id="app" style="position:relative;z-index:1;height:100%;pointer-events:none;"></div>
+    <div id="watermark" style="position:fixed;bottom:3px;right:3px;opacity:0.2;z-index:9999;pointer-events:none;">
+      <img src="./assets/logo.png" style="width:45px;height:auto;">
+    </div>
+    <iframe id="chat-frame" src="../../resources/chat/html/index.html" style="position:absolute;top:0;left:0;width:100%;height:100%;border:none;pointer-events:none;z-index:50;"></iframe>
+    <script>
+      // Route chat NUI messages to the chat iframe
+      window.addEventListener('message', function(event) {
+        var data = event.data;
+        if (data && (data.type === 'ON_OPEN' || data.type === 'ON_MESSAGE' || data.type === 'ON_CLEAR' ||
+            data.type === 'ON_SUGGESTION_ADD' || data.type === 'ON_SUGGESTION_REMOVE' ||
+            data.type === 'ON_TEMPLATE_ADD' || data.type === 'ON_UPDATE_THEMES' || data.type === 'ON_SCREEN_STATE_CHANGE')) {
+          var chatFrame = document.getElementById('chat-frame');
+          if (chatFrame && chatFrame.contentWindow) {
+            chatFrame.contentWindow.postMessage(data, '*');
+            // Enable pointer events when chat opens, disable when it closes
+            if (data.type === 'ON_OPEN') {
+              chatFrame.style.pointerEvents = 'auto';
+              chatFrame.style.zIndex = '10000';
+            }
+          }
+        }
+        // Handle register visibility - raise app z-index above chat when register is open
+        if (data && data.action === 'setVisible') {
+          var appDiv = document.getElementById('app');
+          if (data.toggle) {
+            appDiv.style.zIndex = '10001';
+          } else {
+            appDiv.style.zIndex = '1';
+          }
+        }
+      });
+      // Listen for chat close from iframe
+      window.addEventListener('message', function(event) {
+        if (event.data && event.data.type === 'CHAT_CLOSED') {
+          var chatFrame = document.getElementById('chat-frame');
+          chatFrame.style.pointerEvents = 'none';
+          chatFrame.style.zIndex = '50';
+        }
+      });
+    </script>
+  </body>
+</html>
